@@ -1,8 +1,6 @@
-!pip install -q streamlit
-
-# import io
-# import random
-# from PIL import Image, ImageDraw
+import io
+import random
+from PIL import Image, ImageDraw
 import streamlit as st
 
 st.set_page_config(page_title="Mikołaj na kominie", page_icon="🎅", layout="centered")
@@ -10,7 +8,7 @@ st.set_page_config(page_title="Mikołaj na kominie", page_icon="🎅", layout="c
 st.title("🎅 Mikołaj na kominie — generator")
 st.caption("Interaktywna scena rysowana za pomocą biblioteki Pillow.")
 
-# Panel boczny
+# Panel boczny sterowania
 st.sidebar.header("Ustawienia sceny")
 width = st.sidebar.slider("Szerokość (px)", min_value=400, max_value=1000, value=600, step=50)
 height = st.sidebar.slider("Wysokość (px)", min_value=350, max_value=800, value=500, step=50)
@@ -139,20 +137,17 @@ def draw_santa_scene(w: int, h: int, rng_seed: int, snow_flakes: int, with_sack:
   gift_colors = ["#e76f51", "#2a9d8f", "#e9c46a", "#f4a261", "#a8dadc", "#457b9d"]
   ribbon_colors = ["#e63946", "#ffffff", "#f1faee", "#1d3557", "#ffb703"]
   for i in range(num_presents):
-    # Rozmieszczenie prezentów po lewej stronie dachu
     g_w = int(24 * sx_scale)
     g_h = int(24 * sy_scale)
     g_x = int((50 + i * 32) * sx_scale)
-    # Obliczenie wysokości dachu w danym punkcie x (dach od 0 do 300 idzie w górę)
+    # Obliczenie nachylenia dachu
     roof_y = int((310 - (140 * (g_x / (300 * sx_scale)))) * sy_scale) if g_x < 300 * sx_scale else int(170 * sy_scale)
     g_y = roof_y - g_h
     
-    # Korpus prezentu
     p_col = gift_colors[i % len(gift_colors)]
     r_col = ribbon_colors[i % len(ribbon_colors)]
     draw.rectangle((g_x, g_y, g_x + g_w, g_y + g_h), fill=p_col, outline="#1d3557", width=1)
     
-    # Wstążka pozioma i pionowa
     rib_w = max(2, int(4 * sx_scale))
     draw.rectangle((g_x + g_w//2 - rib_w//2, g_y, g_x + g_w//2 + rib_w//2, g_y + g_h), fill=r_col)
     draw.rectangle((g_x, g_y + g_h//2 - rib_w//2, g_x + g_w, g_y + g_h//2 + rib_w//2), fill=r_col)
@@ -167,7 +162,7 @@ def draw_santa_scene(w: int, h: int, rng_seed: int, snow_flakes: int, with_sack:
   return img
 
 image = draw_santa_scene(width, height, int(seed), snow_count, show_sack, sky_color, skin_color, presents_count)
-st.image(image, caption="Wygenerowana scena", use_container_width=True)
+st.image(image, caption="Wygenerowana scena", width=width)
 
 buf = io.BytesIO()
 image.save(buf, format="PNG")
